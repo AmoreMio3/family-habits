@@ -2,6 +2,8 @@
   "@@locale": "he",
   "appTitle": "הרגלים במשפחה",
   "today": "היום",
+  "doneToday": "{done} מתוך {total} בוצעו היום",
+  "allDoneToday": "הכול בוצע להיום",
   "familyWeek": "השבוע של המשפחה",
   "checkInsProgress": "{done} מתוך {total} סימונים",
   "myHabits": "ההרגלים שלי",

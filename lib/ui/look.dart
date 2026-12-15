@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 /// The app's visual style: colors, fonts, corner rounding and shadows.
 ///
-/// The family picked Clear Blue: navy and royal blue, Frank Ruhl Libre
-/// headings and IBM Plex Sans Hebrew text.
+/// The family picked Clear Blue: navy and royal blue. Since the face lift
+/// (December 2026) it uses Heebo throughout: extra-bold titles and
+/// medium-weight text, soft shadows in light mode and a navy header on
+/// My day.
 enum LookName { clear }
 
 const selectedLook = LookName.clear;
@@ -31,6 +33,7 @@ class Look extends ThemeExtension<Look> {
     required this.streak,
     required this.nav,
     this.bodyFont = fallbackFont,
+    this.bodyWeight = FontWeight.w400,
   });
 
   final Brightness brightness;
@@ -60,6 +63,9 @@ class Look extends ThemeExtension<Look> {
 
   /// Font for everything but headings.
   final String bodyFont;
+
+  /// Weight of ordinary text.
+  final FontWeight bodyWeight;
 
   /// Covers Hebrew and Arabic; used for any letter a look's fonts lack.
   static const fallbackFont = 'Rubik';
@@ -93,6 +99,7 @@ class Look extends ThemeExtension<Look> {
     fontWeight: headingWeight,
     color: color ?? ink,
     height: 1.2,
+    letterSpacing: size >= 20 ? -0.3 : 0,
   );
 
   static Look resolve(LookName name, Brightness brightness) {
@@ -100,28 +107,44 @@ class Look extends ThemeExtension<Look> {
     return switch (name) {
       LookName.clear => Look(
         brightness: brightness,
-        background: dark ? const Color(0xFF0B1424) : const Color(0xFFF5F7FB),
-        card: dark ? const Color(0xFF132036) : Colors.white,
+        background: dark ? const Color(0xFF0A1220) : const Color(0xFFF1F4F9),
+        card: dark ? const Color(0xFF141F33) : Colors.white,
         ink: dark ? const Color(0xFFE8EEF8) : const Color(0xFF0F1E36),
-        muted: dark ? const Color(0xFF9AA9C2) : const Color(0xFF5B6B84),
+        muted: dark ? const Color(0xFFA0AEC6) : const Color(0xFF56657D),
         primary: dark ? const Color(0xFF6EA2FF) : const Color(0xFF1D5FD1),
         onPrimary: dark ? const Color(0xFF071A3D) : Colors.white,
-        done: const Color(0xFF0F9D7A),
+        done: dark ? const Color(0xFF2BC39B) : const Color(0xFF0E9672),
         hero: LinearGradient(
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
           colors: dark
-              ? const [Color(0xFF16305C), Color(0xFF1D4E9E)]
-              : const [Color(0xFF10264A), Color(0xFF1D4E9E)],
+              ? const [Color(0xFF142A52), Color(0xFF1C4A96)]
+              : const [Color(0xFF0E2345), Color(0xFF1B4FA8)],
         ),
         heroInk: Colors.white,
-        radius: 16,
-        borderWidth: 1,
-        border: dark ? const Color(0xFF1F2E48) : const Color(0xFFE2E8F2),
-        shadows: const [],
-        headingFont: 'FrankRuhlLibre',
-        headingWeight: FontWeight.w700,
-        bodyFont: 'IBMPlexSansHebrew',
+        radius: 20,
+        // Light mode floats cards on soft navy shadows; dark mode has no
+        // light to cast them, so a hairline edge does the job instead.
+        borderWidth: dark ? 1 : 0,
+        border: dark ? const Color(0xFF22314D) : const Color(0xFFE3E9F2),
+        shadows: dark
+            ? const []
+            : const [
+                BoxShadow(
+                  color: Color(0x0D0F1E36),
+                  blurRadius: 2,
+                  offset: Offset(0, 1),
+                ),
+                BoxShadow(
+                  color: Color(0x120F1E36),
+                  blurRadius: 18,
+                  offset: Offset(0, 6),
+                ),
+              ],
+        headingFont: 'Heebo',
+        headingWeight: FontWeight.w800,
+        bodyFont: 'Heebo',
+        bodyWeight: FontWeight.w500,
         memberColors: const [
           Color(0xFF1D5FD1),
           Color(0xFFE2557A),
@@ -189,17 +212,24 @@ ThemeData buildTheme(Brightness brightness, {LookName? name}) {
     fontFamilyFallback: [look.bodyFont, Look.fallbackFont],
     fontWeight: look.headingWeight,
   );
-  final text = base.textTheme.apply(
+  final plain = base.textTheme.apply(
     bodyColor: look.ink,
     displayColor: look.ink,
+  );
+  TextStyle? weighted(TextStyle? style) =>
+      style?.copyWith(fontWeight: look.bodyWeight);
+  final text = plain.copyWith(
+    bodyLarge: weighted(plain.bodyLarge),
+    bodyMedium: weighted(plain.bodyMedium),
+    bodySmall: weighted(plain.bodySmall),
   );
   final buttonText = TextStyle(
     fontFamily: look.bodyFont,
     fontFamilyFallback: const [Look.fallbackFont],
     fontSize: 16,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w700,
   );
-  const buttonSize = Size(64, 46);
+  const buttonSize = Size(64, 48);
 
   return base.copyWith(
     extensions: [look],
@@ -217,7 +247,7 @@ ThemeData buildTheme(Brightness brightness, {LookName? name}) {
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
       elevation: 0,
-      titleTextStyle: look.heading(20),
+      titleTextStyle: look.heading(21),
     ),
     cardTheme: CardThemeData(
       color: look.card,
@@ -267,6 +297,28 @@ ThemeData buildTheme(Brightness brightness, {LookName? name}) {
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide(color: look.primary, width: 2),
+      ),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        minimumSize: const WidgetStatePropertyAll(Size(0, 42)),
+        shape: const WidgetStatePropertyAll(StadiumBorder()),
+        side: WidgetStatePropertyAll(
+          BorderSide(
+            color: look.borderWidth > 0
+                ? look.border
+                : look.muted.withValues(alpha: 0.14),
+          ),
+        ),
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? look.primary : look.card,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? look.onPrimary : look.ink,
+        ),
+        textStyle: WidgetStatePropertyAll(buttonText.copyWith(fontSize: 14)),
       ),
     ),
     chipTheme: base.chipTheme.copyWith(
@@ -334,7 +386,7 @@ ThemeData buildTheme(Brightness brightness, {LookName? name}) {
 class CompactText extends StatelessWidget {
   const CompactText({super.key, required this.child});
 
-  static const factor = 0.82;
+  static const factor = 0.9;
 
   final Widget child;
 
@@ -377,7 +429,7 @@ class SoftCard extends StatelessWidget {
     this.onTap,
     this.color,
     this.padding = const EdgeInsets.all(14),
-    this.margin = const EdgeInsets.symmetric(vertical: 6),
+    this.margin = const EdgeInsets.symmetric(vertical: 5),
   });
 
   final Widget child;
@@ -483,24 +535,20 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = Look.of(context);
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(4, 20, 4, 6),
+      padding: const EdgeInsetsDirectional.fromSTEB(4, 24, 4, 8),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
         children: [
           Expanded(child: Text(text, style: look.heading(18))),
           if (trailing != null)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              decoration: BoxDecoration(
-                color: look.tint(look.primary),
-                borderRadius: BorderRadius.circular(99),
-              ),
-              child: Text(
-                trailing!,
-                style: TextStyle(
-                  color: look.ink,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
+            Text(
+              trailing!,
+              style: TextStyle(
+                color: look.muted,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
         ],

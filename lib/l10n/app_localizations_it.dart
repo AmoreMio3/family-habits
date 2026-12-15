@@ -16,6 +16,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get today => 'Oggi';
 
   @override
+  String doneToday(int done, int total) {
+    return '$done su $total fatti oggi';
+  }
+
+  @override
+  String get allDoneToday => 'Tutto fatto per oggi';
+
+  @override
   String get familyWeek => 'Settimana della famiglia';
 
   @override

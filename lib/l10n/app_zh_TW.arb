@@ -2,6 +2,8 @@
   "@@locale": "zh_TW",
   "appTitle": "家庭習慣",
   "today": "今天",
+  "doneToday": "今天已完成 {done}/{total}",
+  "allDoneToday": "今天全部完成",
   "familyWeek": "家庭本週",
   "checkInsProgress": "已打卡 {done}/{total}",
   "myHabits": "我的習慣",

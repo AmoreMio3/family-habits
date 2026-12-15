@@ -90,19 +90,17 @@ flutter:
           weight: 600
         - asset: assets/fonts/Fredoka-700.ttf
           weight: 700
-    - family: FrankRuhlLibre
+    - family: Heebo
       fonts:
-        - asset: assets/fonts/FrankRuhlLibre-700.ttf
-          weight: 700
-    - family: IBMPlexSansHebrew
-      fonts:
-        - asset: assets/fonts/IBMPlexSansHebrew-400.ttf
-        - asset: assets/fonts/IBMPlexSansHebrew-500.ttf
+        - asset: assets/fonts/Heebo-400.ttf
+        - asset: assets/fonts/Heebo-500.ttf
           weight: 500
-        - asset: assets/fonts/IBMPlexSansHebrew-600.ttf
+        - asset: assets/fonts/Heebo-600.ttf
           weight: 600
-        - asset: assets/fonts/IBMPlexSansHebrew-700.ttf
+        - asset: assets/fonts/Heebo-700.ttf
           weight: 700
+        - asset: assets/fonts/Heebo-800.ttf
+          weight: 800
 
   # To add assets to your application, add an assets section, like this:
   # assets:

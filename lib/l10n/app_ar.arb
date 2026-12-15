@@ -2,6 +2,8 @@
   "@@locale": "ar",
   "appTitle": "عادات العائلة",
   "today": "اليوم",
+  "doneToday": "أُنجز {done} من {total} اليوم",
+  "allDoneToday": "أُنجز كل شيء اليوم",
   "familyWeek": "أسبوع العائلة",
   "checkInsProgress": "تم تسجيل {done} من {total}",
   "myHabits": "عاداتي",

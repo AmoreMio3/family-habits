@@ -1,5 +1,7 @@
 {
   "@@locale": "es_419",
+  "doneToday": "{done} de {total} hechos hoy",
+  "allDoneToday": "Todo hecho por hoy",
   "familyCheckedIn": "{name} registró «{habit}» para toda la familia",
   "habitAdded": "Nuevo hábito: {habit}",
   "addHabitFor": "Agregar un hábito para {name}",

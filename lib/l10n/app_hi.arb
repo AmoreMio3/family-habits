@@ -2,6 +2,8 @@
   "@@locale": "hi",
   "appTitle": "पारिवारिक आदतें",
   "today": "आज",
+  "doneToday": "आज {total} में से {done} पूरे",
+  "allDoneToday": "आज के सब काम पूरे",
   "familyWeek": "परिवार का सप्ताह",
   "checkInsProgress": "{total} में से {done} चेक-इन",
   "myHabits": "मेरी आदतें",
