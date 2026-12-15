@@ -88,9 +88,9 @@ class _TopMenuState extends State<TopMenu> {
         key: Key('menu-$i'),
         color: selected ? look.primary : look.card,
         shape: StadiumBorder(
-          side: selected
+          side: selected || look.borderWidth == 0
               ? BorderSide.none
-              : BorderSide(color: look.muted.withValues(alpha: 0.18)),
+              : BorderSide(color: look.border, width: look.borderWidth),
         ),
         child: InkWell(
           customBorder: const StadiumBorder(),

@@ -5,6 +5,18 @@
     "description": "App name shown in the app bar and launcher."
   },
   "today": "Today",
+  "doneToday": "{done} of {total} done today",
+  "@doneToday": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "allDoneToday": "All done for today",
   "familyWeek": "Family week",
   "checkInsProgress": "{done} of {total} check-ins",
   "@checkInsProgress": {

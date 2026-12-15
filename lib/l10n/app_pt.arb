@@ -2,6 +2,8 @@
   "@@locale": "pt",
   "appTitle": "Hábitos em Família",
   "today": "Hoje",
+  "doneToday": "{done} de {total} feitos hoje",
+  "allDoneToday": "Tudo feito por hoje",
   "familyWeek": "Semana da família",
   "checkInsProgress": "{done} de {total} registros",
   "myHabits": "Meus hábitos",

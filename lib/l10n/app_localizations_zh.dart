@@ -16,6 +16,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get today => '今天';
 
   @override
+  String doneToday(int done, int total) {
+    return '今天已完成 $done/$total';
+  }
+
+  @override
+  String get allDoneToday => '今天全部完成';
+
+  @override
   String get familyWeek => '家庭本周';
 
   @override
@@ -602,6 +610,14 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get today => '今天';
+
+  @override
+  String doneToday(int done, int total) {
+    return '今天已完成 $done/$total';
+  }
+
+  @override
+  String get allDoneToday => '今天全部完成';
 
   @override
   String get familyWeek => '家庭本週';

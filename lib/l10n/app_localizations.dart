@@ -129,6 +129,18 @@ abstract class AppLocalizations {
   /// **'Today'**
   String get today;
 
+  /// No description provided for @doneToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done today'**
+  String doneToday(int done, int total);
+
+  /// No description provided for @allDoneToday.
+  ///
+  /// In en, this message translates to:
+  /// **'All done for today'**
+  String get allDoneToday;
+
   /// No description provided for @familyWeek.
   ///
   /// In en, this message translates to:

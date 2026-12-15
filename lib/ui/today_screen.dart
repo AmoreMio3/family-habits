@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
@@ -41,24 +43,17 @@ class TodayScreen extends StatelessWidget {
     String doneOf(List<Habit> habits) =>
         '${habits.where(store.isDoneToday).length}/${habits.length}';
 
+    final scheduled = [...family, ...mine];
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 96),
       children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                DateFormat.MMMMEEEEd(locale.toString()).format(store.today),
-                style: TextStyle(color: look.muted, fontSize: 14),
-              ),
-              const SizedBox(height: 2),
-              Text(l10n.hiName(me.nickname), style: look.heading(22)),
-            ],
-          ),
+        _DayHeader(
+          date: DateFormat.MMMMEEEEd(locale.toString()).format(store.today),
+          greeting: l10n.hiName(me.nickname),
+          done: scheduled.where(store.isDoneToday).length,
+          total: scheduled.length,
+          switcher: _ProfileSwitcher(store: store, onHero: true),
         ),
-        _ProfileSwitcher(store: store),
         if (store.childInView case final child?) ...[
           const SizedBox(height: 12),
           _ChildDayHint(text: l10n.childDayHint(child.nickname)),
@@ -95,9 +90,12 @@ class TodayScreen extends StatelessWidget {
 }
 
 class _ProfileSwitcher extends StatelessWidget {
-  const _ProfileSwitcher({required this.store});
+  const _ProfileSwitcher({required this.store, this.onHero = false});
 
   final FamilyStore store;
+
+  /// Drawn on the navy My day header, with each member's progress today.
+  final bool onHero;
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +104,7 @@ class _ProfileSwitcher extends StatelessWidget {
     return Semantics(
       label: l10n.switchProfile,
       child: Wrap(
-        spacing: 4,
+        spacing: onHero ? 2 : 4,
         runSpacing: 4,
         children: [
           for (final m in store.availableMembers)
@@ -117,6 +115,8 @@ class _ProfileSwitcher extends StatelessWidget {
               color: memberColor(context, store, m.id),
               selected: m.id == store.activeMember?.id,
               look: look,
+              onHero: onHero,
+              progress: onHero ? _todayProgress(store, m.id) : null,
               onTap: () => _open(context, store, m),
             ),
         ],
@@ -134,6 +134,8 @@ class _ProfileButton extends StatelessWidget {
     required this.selected,
     required this.look,
     required this.onTap,
+    this.onHero = false,
+    this.progress,
   });
 
   final String name;
@@ -142,9 +144,19 @@ class _ProfileButton extends StatelessWidget {
   final bool selected;
   final Look look;
   final VoidCallback onTap;
+  final bool onHero;
+
+  /// Share of their habits done today, drawn as a ring around the avatar.
+  final double? progress;
 
   @override
   Widget build(BuildContext context) {
+    final ink = onHero ? look.heroInk : look.ink;
+    final soft = onHero ? look.heroInk.withValues(alpha: 0.7) : look.muted;
+    final ringTrack = onHero
+        ? look.heroInk.withValues(alpha: 0.16)
+        : look.muted.withValues(alpha: 0.18);
+    final ringColor = onHero ? _mint : look.primary;
     return Semantics(
       button: true,
       selected: selected,
@@ -157,34 +169,92 @@ class _ProfileButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
           child: Column(
             children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: selected ? look.primary : Colors.transparent,
-                    width: 2,
+              SizedBox(
+                width: 46,
+                height: 46,
+                child: CustomPaint(
+                  painter: _RingPainter(
+                    progress: progress,
+                    selected: selected,
+                    track: ringTrack,
+                    color: ringColor,
+                    selectedColor: onHero ? look.heroInk : look.primary,
+                  ),
+                  child: Center(
+                    child: MemberAvatar(name: name, color: color, size: 36),
                   ),
                 ),
-                child: MemberAvatar(name: name, color: color, size: 34),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 4),
               Text(
                 name,
                 style: TextStyle(
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected ? look.ink : look.muted,
+                  color: selected ? ink : soft,
                   fontSize: 12,
                 ),
               ),
-              Text(role, style: TextStyle(color: look.muted, fontSize: 10)),
+              Text(role, style: TextStyle(color: soft, fontSize: 10)),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// The ring around a member's avatar: their progress today when known, and
+/// a solid ring when they are the one being shown.
+class _RingPainter extends CustomPainter {
+  _RingPainter({
+    required this.progress,
+    required this.selected,
+    required this.track,
+    required this.color,
+    required this.selectedColor,
+  });
+
+  final double? progress;
+  final bool selected;
+  final Color track;
+  final Color color;
+  final Color selectedColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const stroke = 3.0;
+    final rect = (Offset.zero & size).deflate(stroke / 2);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round;
+    final progress = this.progress;
+    if (progress == null) {
+      if (selected) canvas.drawOval(rect, paint..color = selectedColor);
+      return;
+    }
+    canvas.drawOval(
+      rect,
+      paint..color = selected ? selectedColor.withValues(alpha: 0.35) : track,
+    );
+    if (progress > 0) {
+      canvas.drawArc(
+        rect,
+        -math.pi / 2,
+        2 * math.pi * progress.clamp(0, 1),
+        false,
+        paint..color = color,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) =>
+      old.progress != progress ||
+      old.selected != selected ||
+      old.track != track ||
+      old.color != color ||
+      old.selectedColor != selectedColor;
 }
 
 /// Tells a parent they are looking at a child's day.
@@ -212,6 +282,153 @@ class _ChildDayHint extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// How much of [memberId]'s own habits for today are done, or null when
+/// they have none today.
+double? _todayProgress(FamilyStore store, String memberId) {
+  final today = [
+    for (final h in store.habitsOf(memberId))
+      if (h.isScheduledOn(store.today)) h,
+  ];
+  if (today.isEmpty) return null;
+  return today.where(store.isDoneToday).length / today.length;
+}
+
+/// The navy card at the top of My day: the date, a greeting, how much of
+/// today is done, and the family to switch between.
+class _DayHeader extends StatelessWidget {
+  const _DayHeader({
+    required this.date,
+    required this.greeting,
+    required this.done,
+    required this.total,
+    required this.switcher,
+  });
+
+  final String date;
+  final String greeting;
+  final int done;
+  final int total;
+  final Widget switcher;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final look = Look.of(context);
+    final soft = look.heroInk.withValues(alpha: 0.74);
+    final allDone = total > 0 && done == total;
+    return Container(
+      key: const Key('dayHeader'),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 8),
+      decoration: BoxDecoration(
+        gradient: look.hero,
+        borderRadius: BorderRadius.circular(look.radius + 4),
+        boxShadow: look.isDark
+            ? null
+            : const [
+                BoxShadow(
+                  color: Color(0x330E2345),
+                  blurRadius: 24,
+                  offset: Offset(0, 10),
+                ),
+              ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            date,
+            style: TextStyle(
+              color: soft,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(greeting, style: look.heading(26, color: look.heroInk)),
+          if (total > 0) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                if (allDone) ...[
+                  Icon(Icons.verified_rounded, size: 18, color: _mint),
+                  const SizedBox(width: 6),
+                ],
+                Expanded(
+                  child: Text(
+                    allDone ? l10n.allDoneToday : l10n.doneToday(done, total),
+                    style: TextStyle(
+                      color: look.heroInk,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            _DayBar(done: done, total: total),
+          ],
+          const SizedBox(height: 12),
+          Container(height: 1, color: look.heroInk.withValues(alpha: 0.12)),
+          const SizedBox(height: 6),
+          switcher,
+        ],
+      ),
+    );
+  }
+}
+
+/// Bright mint that reads on the navy header.
+const _mint = Color(0xFF5BE3B6);
+
+/// One segment per habit today, filled as they get done.
+class _DayBar extends StatelessWidget {
+  const _DayBar({required this.done, required this.total});
+
+  final int done;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = Look.of(context);
+    final empty = look.heroInk.withValues(alpha: 0.16);
+    Widget piece(bool filled) => AnimatedContainer(
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+      height: 8,
+      decoration: BoxDecoration(
+        color: filled ? _mint : empty,
+        borderRadius: BorderRadius.circular(4),
+      ),
+    );
+    // Too many habits for separate pieces: one smooth bar instead.
+    if (total > 12) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(end: done / total),
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOutCubic,
+          builder: (context, value, _) => LinearProgressIndicator(
+            value: value,
+            minHeight: 8,
+            color: _mint,
+            backgroundColor: empty,
+          ),
+        ),
+      );
+    }
+    return Row(
+      children: [
+        for (var i = 0; i < total; i++) ...[
+          if (i > 0) const SizedBox(width: 4),
+          Expanded(child: piece(i < done)),
+        ],
+      ],
     );
   }
 }
@@ -286,14 +503,14 @@ class HabitCard extends StatelessWidget {
       );
     }
 
-    final bubble = HabitBubble(habit: habit, look: cat);
+    final bubble = HabitBubble(habit: habit, look: cat, size: 46);
     return Semantics(
       checked: done,
       enabled: enabled,
       child: SoftCard(
         padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 14, 12),
         color: done
-            ? Color.alphaBlend(look.done.withValues(alpha: 0.10), look.card)
+            ? Color.alphaBlend(look.done.withValues(alpha: 0.07), look.card)
             : null,
         onTap: enabled ? () => _toggle(context) : null,
         child: Row(
@@ -314,13 +531,16 @@ class HabitCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      habit.name,
+                    AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 220),
                       style: TextStyle(
+                        fontFamily: look.bodyFont,
+                        fontFamilyFallback: const [Look.fallbackFont],
                         fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: look.ink,
+                        fontWeight: FontWeight.w700,
+                        color: done ? look.muted : look.ink,
                       ),
+                      child: Text(habit.name),
                     ),
                     const SizedBox(height: 4),
                     subtitle,
@@ -395,15 +615,24 @@ class CheckCircle extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutBack,
-      width: 34,
-      height: 34,
+      width: 36,
+      height: 36,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: done ? look.done : Colors.transparent,
+        color: done ? look.done : look.background,
         border: Border.all(
-          color: done ? look.done : look.muted.withValues(alpha: 0.45),
-          width: 2.5,
+          color: done ? look.done : look.muted.withValues(alpha: 0.38),
+          width: 2,
         ),
+        boxShadow: done && !look.isDark
+            ? [
+                BoxShadow(
+                  color: look.done.withValues(alpha: 0.35),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ]
+            : null,
       ),
       child: done
           ? const Icon(Icons.check_rounded, color: Colors.white, size: 22)
